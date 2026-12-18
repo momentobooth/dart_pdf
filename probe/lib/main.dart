@@ -105,6 +105,36 @@ class _ProbePageState extends State<ProbePage> {
     }
   }
 
+  /// Prints directly with a standard format and no paper, to check the plugin
+  /// follows the format on platforms without a paper list.
+  Future<void> _printFormat() async {
+    final printer = _printer;
+    if (printer == null) return;
+    final requested = _dialogFormats[_dialogFormat]!;
+    final format = _landscape ? requested.landscape : requested.portrait;
+    final mode = 'directPrintPdf with format $_dialogFormat';
+    final requestedPaper = PrinterPaper(id: '-', name: 'Requested $_dialogFormat', width: format.width, height: format.height);
+    try {
+      final printed = await Printing.directPrintPdf(
+        printer: printer,
+        name: 'Paper probe: $mode',
+        format: format,
+        usePrinterSettings: false,
+        onLayout: (pageFormat) {
+          _addLog(
+            '$mode -> onLayout: page ${_mm(pageFormat.width)} x ${_mm(pageFormat.height)} mm, margins '
+            'L ${_mm(pageFormat.marginLeft)} T ${_mm(pageFormat.marginTop)} '
+            'R ${_mm(pageFormat.marginRight)} B ${_mm(pageFormat.marginBottom)} mm',
+          );
+          return _testPage(pageFormat, printer, requestedPaper, mode);
+        },
+      );
+      _addLog('$mode on ${printer.name}: printed = $printed');
+    } catch (error) {
+      _addLog('$mode on ${printer.name} failed: $error');
+    }
+  }
+
   /// Opens the print dialog with a format, to check which paper it selects.
   Future<void> _printDialog({PrinterPaper? paper}) async {
     final requested = paper?.format ?? _dialogFormats[_dialogFormat]!;
@@ -209,7 +239,7 @@ class _ProbePageState extends State<ProbePage> {
                     child: const Text('Print test page via format match'),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Print dialog (layoutPdf): the dialog should open on the requested paper'),
+                  const Text('Standard format: the print dialog should open on it, direct printing should use it'),
                   Row(
                     children: [
                       DropdownButton<String>(
@@ -227,6 +257,11 @@ class _ProbePageState extends State<ProbePage> {
                     ],
                   ),
                   FilledButton(onPressed: _printDialog, child: const Text('Open print dialog')),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: _printer == null ? null : _printFormat,
+                    child: const Text('Print directly on the selected printer with this format'),
+                  ),
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: _paper == null ? null : () => _printDialog(paper: _paper),

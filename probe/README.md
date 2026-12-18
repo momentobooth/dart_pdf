@@ -18,7 +18,7 @@ Keep the path of the checkout short on Windows; MSBuild fails on long paths.
 - **Printer and papers**: pick a printer at the top left; the list shows the papers from `Printing.listPaperSizes` with their id and size in mm. On a platform without `listPaperSizes`, the log shows the error.
 - **Print test page with paper:** prints on the selected paper with `directPrintPdf(paper:)`.
 - **Print test page via format match**: prints with the size of the selected paper as `format`, without `paper`, so the plugin has to find the paper itself.
-- **Print dialog (layoutPdf)**: opens the print dialog with a standard format (A4, A5, A6, Letter, 4x6 in, 2x6 in), or with the exact size of the selected paper. On Windows, "Modern dialog" switches to the modern dialog.
+- **Standard format**: with a standard format (A4, A5, A6, Letter, 4x6 in, 2x6 in), opens the print dialog (`layoutPdf`), or prints directly on the selected printer without `paper`, which works without a paper list. The dialog can also be opened with the exact size of the selected paper. On Windows, "Modern dialog" switches to the modern dialog.
 - **Error cases**: a paper id the printer does not have, `paper:` on a printer that does not exist, and format matching on a printer that does not exist. Each should log one error and never a line starting with `UNHANDLED`.
 
 The test page has a frame on the edge of the page and a ruler from the middle of every edge, in mm, to read how much the printer cuts off on each side. It also states the paper, the printer, the mode, and the page size and margins the plugin passed to `onLayout`.
